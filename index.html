@@ -33,7 +33,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 .read{font-size:15px;color:var(--csoft);font-weight:600}
 .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.keys button{min-height:46px;padding:4px;border-radius:12px;font-size:16px}.keys button.num{background:var(--card);border:1.5px solid light-dark(#D9CFF0,#4A3880);font-size:18px}#calc{font-size:20px;text-align:end}
 .nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
-#hint{font-size:14px;color:var(--csoft)}[hidden]{display:none!important}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
 </style>
 <div class="top"><div><div class="soft">Mathify · daily calculus</div><h1>From limits to integrals</h1></div><div class="soft" id="cnt"></div></div>
 <nav class="path" id="path" aria-label="Lessons"></nav>
@@ -41,6 +41,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 <article class="card">
 <div class="unit" id="unit"></div><h2 id="title"></h2>
 <p id="idea"></p>
+<div id="learn"></div>
 <div class="box"><b>Example</b><span class="math" id="example"></span></div>
 
 <div class="box"><b>See it</b>
@@ -50,13 +51,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 <div class="row"><input id="mine" placeholder="Plot your own: e.g. x^2 - 3" aria-label="Your own function to plot"><button class="sec" id="plotmine">Plot</button></div>
 </div>
 
-<div class="box"><b>Your turn</b><span class="math" id="exercise"></span>
-<div class="row"><input id="ans" autocomplete="off" aria-label="Your answer"><button class="pri" id="check">Check</button></div>
-<div id="hint"></div>
-<div class="msg" id="msg" role="status"></div>
-<div class="row"><button class="sec" id="show">Show answer</button></div>
-<div id="answer" class="math" hidden></div>
-</div>
+<div class="box"><b id="turn">Your turn</b><div id="exs"></div></div>
 
 <div class="box"><b>Calculator</b>
 <div class="row"><input id="calc" autocomplete="off" inputmode="none" placeholder="Tap the keys below" aria-label="Calculator"><button class="sec" id="eq" hidden>=</button></div>
@@ -76,7 +71,23 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 const L=[
 ["Limits","What a function is","A function takes an input x and gives exactly one output f(x). Calculus studies how that output changes as x changes.","f(x) = 2x + 1 gives f(3) = 7, f(4) = 9: each step of 1 in x adds 2.","If g(x) = x² − 3, find g(−2).","g(−2) = 4 − 3 = 1",{n:1},{f:["x^2-3","2x+1"],x:[-4,4],y:[-5,9],pts:[[-2,1]]}],
 ["Limits","Slope of a line","Slope = rise / run = (y₂ − y₁)/(x₂ − x₁): the rate of change of a straight line, the same everywhere.","Through (1, 2) and (3, 8): slope = 6/2 = 3.","Slope through (0, 5) and (4, −3)?","(−3 − 5)/4 = −2",{n:-2},{f:["5-2x"],x:[-2,6],y:[-6,8],pts:[[0,5],[4,-3]],t:1}],
-["Limits","The idea of a limit","lim x→a f(x) = L means f(x) gets as close to L as we like when x is close enough to a, whatever happens at a itself.","lim x→2 (x² − 4)/(x − 2): factor to x + 2, so the limit is 4.","Find lim x→3 (x² − 9)/(x − 3).","Factor to x + 3, so 6",{n:6},{f:["(x^2-9)/(x-3)"],x:[-1,6],y:[0,10],hole:[3,6],t:1,tx:[0.5,5.5],lim:3}],
+["Limits","The idea of a limit","lim x→a f(x) = L means f(x) gets as close to L as we like when x is close enough to a, whatever happens at a itself.","lim x→2 (x² − 4)/(x − 2): factor to x + 2, so the limit is 4.","Find lim x→3 (x² − 9)/(x − 3).","Factor to x + 3, so 6",{n:6},{f:["(x^2-9)/(x-3)"],x:[-1,6],y:[0,10],hole:[3,6],t:1,tx:[0.5,5.5],lim:3},{
+tableAfter:"2. Walk up to the gap",
+table:{f:"(x^2-9)/(x-3)",a:3,xs:[2.9,2.99,2.999,3,3.001,3.01,3.1]},
+steps:[
+["1. The question a limit asks","A limit does not ask \"what is f at a?\". It asks: as x gets closer and closer to a, what number does f(x) get closer and closer to?\nThink of walking toward a door. The limit is where you are heading, even if the door itself is locked."],
+["2. Walk up to the gap","Take f(x) = (x² − 9)/(x − 3). At x = 3 the top and bottom are both 0, and 0/0 has no value, so f(3) does not exist.\nBut look at the values just next to 3, from the left and from the right:"],
+["3. Read the table","From the left (2.9, 2.99, 2.999) f(x) is 5.9, 5.99, 5.999. From the right (3.1, 3.01, 3.001) it is 6.1, 6.01, 6.001.\nBoth sides head to the same number, 6. So lim x→3 f(x) = 6, even though f(3) itself is undefined. On the graph above this is the open circle: a hole at (3, 6). Drag the slider toward 3 and watch f(x) approach 6."],
+["4. Why it is 6: factor and cancel","x² − 9 is a difference of squares: x² − 9 = (x − 3)(x + 3).\nSo f(x) = (x − 3)(x + 3)/(x − 3). For every x except 3 the (x − 3) cancels, and f(x) = x + 3.\nThe graph is the straight line y = x + 3 with one point missing. Near x = 3 that line is near 3 + 3 = 6."],
+["5. The recipe","Step 1: plug a into f. If you get a normal number, that is the limit (lim x→2 of x + 5 is just 7).\nStep 2: if you get 0/0, the expression is hiding a common factor. Factor the top and bottom, cancel, and plug in again.\nStep 3: if you get a number divided by 0 (like 5/0), the values blow up and there is no finite limit.\nUseful patterns: x² − a² = (x − a)(x + a), and x² + bx + c = (x + p)(x + q) where p + q = b and p·q = c."],
+["6. A common mistake","\"f(3) is undefined, so the limit does not exist\" is wrong. The limit only cares about x near 3, never at 3. A hole in the graph does not stop the limit."]],
+ex:[
+["Warm-up, step 1 of the recipe: lim x→2 (x + 5)?","Plug in: 2 + 5 = 7",{n:7}],
+["Use a table: for f(x) = (x² − 4)/(x − 2), what is f(1.99)? (Tip: the calculator can do (1.99^2 − 4)/(1.99 − 2).)","(3.9601 − 4)/(−0.01) = 3.99, so near x = 2 the values head to 4",{n:3.99}],
+["lim x→1 (x² − 1)/(x − 1)?","x² − 1 = (x − 1)(x + 1). Cancel to x + 1, plug in 1: 2",{n:2}],
+["lim x→4 (x² − 16)/(x − 4)?","(x − 4)(x + 4)/(x − 4) = x + 4, so 8",{n:8}],
+["lim x→−2 (x² + 5x + 6)/(x + 2)?","x² + 5x + 6 = (x + 2)(x + 3). Cancel to x + 3, plug in −2: 1",{n:1}],
+["lim x→0 (x² + 3x)/x?","Factor x out of the top: x(x + 3)/x = x + 3, so 3",{n:3}]]}],
 ["Limits","Limit laws","Limits of sums, products and quotients are the sums, products and quotients of the limits. For polynomials, just plug in.","lim x→1 (3x² + x) = 3 + 1 = 4.","lim x→2 (x³ − 2x)?","8 − 4 = 4",{n:4},{f:["x^3-2x"],x:[-3,3],y:[-6,8],pts:[[2,4]]}],
 ["Limits","Limits at infinity","As x → ∞, divide top and bottom by the highest power of x. Terms like 1/x go to 0.","lim (3x² + 1)/(x² − 5) = 3/1 = 3.","lim x→∞ (4x + 7)/(2x − 1)?","4/2 = 2",{n:2},{f:["(4x+7)/(2x-1)"],x:[-20,40],y:[-6,10],hy:2,vx:0.5}],
 ["Limits","Continuity","f is continuous at a if f(a) exists, the limit exists, and they are equal: no holes, jumps or blow-ups.","1/x is not continuous at 0; x² is continuous everywhere.","At which x is (x + 1)/(x − 4) not continuous?","At x = 4",{n:4},{f:["(x+1)/(x-4)"],x:[-4,12],y:[-10,10],vx:4,hy:1}],
@@ -181,16 +192,34 @@ $('plotmine').onclick=()=>{const s=$('mine').value.trim();if(!s||!M){mine=null;d
 
 // ---- answer check
 const near=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
-const check=()=>{const l=L[n-1],c=l[6],raw=$('ans').value.trim(),msg=$('msg');msg.className='msg';
+// ---- exercises: the main one, plus any extras of the lesson
+let solved=new Set(),lastAns=null;
+const exList=l=>[...((l[8]&&l[8].ex)||[]),[l[4],l[5],l[6]]];
+const place=c=>c.n!=null?'A number, e.g. 3 or 32/3':c.c?'An expression (the + C is optional)':'An expression in x, e.g. 3x^2 + 1';
+const renderEx=()=>{const l=L[n-1],xs=exList(l);solved=new Set();
+$('turn').textContent=xs.length>1?'Your turn · '+xs.length+' exercises':'Your turn';
+$('exs').innerHTML=xs.map((e,k)=>`<div class="ex"${k?' style="border-top:1px solid light-dark(#D9CFF0,#4A3880);margin-top:14px;padding-top:12px"':''}>
+${xs.length>1?`<div class="read">Exercise ${k+1} of ${xs.length}</div>`:''}<span class="math">${esc(e[0])}</span>
+<div class="row"><input data-k="${k}" class="ans" autocomplete="off" aria-label="Your answer to exercise ${k+1}" placeholder="${esc(place(e[2]))}"><button class="pri" data-check="${k}">Check</button></div>
+${e[2].xy?'<div class="read">Use x and y, e.g. -x/y.</div>':''}
+<div class="msg" role="status" id="msg-${k}"></div>
+<div class="row"><button class="sec" data-show="${k}">Show answer</button></div><div class="math" id="answer-${k}" hidden>${esc(e[1])}</div></div>`).join('')+(xs.length>1?'<div class="read" id="score" style="margin-top:10px"></div>':'');
+score()};
+const score=()=>{const t=exList(L[n-1]).length;if($('score'))$('score').textContent=solved.size+' of '+t+' solved'+(solved.size===t?' · lesson complete!':'')};
+const check=k=>{const l=L[n-1],e=exList(l)[k],c=e[2],inp=document.querySelector(`.ans[data-k="${k}"]`),raw=inp.value.trim(),msg=$('msg-'+k);msg.className='msg';
 if(!raw){msg.textContent='Type an answer first.';return}
-if(!M){msg.textContent='The checker needs the math library, which did not load.';return}
 let s=norm(raw).replace(/^[a-z]\s*('|′)?\s*(\(x\))?\s*=\s*/i,'').replace(/\+\s*c\s*$/i,'').replace(/^x\s*=\s*/i,'');
 let ok=false;
-try{if(c.n!=null){ok=near(comp(s)({}),c.n)}else{const u=comp(s),r=comp(c.e),xs=[0.37,0.81,1.23,1.77,2.29,2.71];const d=xs.map(x=>{const sc={x,y:c.xy?comp(c.xy)({x}):1.3+x/3};return u(sc)-r(sc)});ok=d.every(v=>isFinite(v))&&(c.c?d.every(v=>near(v,d[0])):d.every(v=>near(v,0)))}}catch(e){msg.classList.add('bad');msg.textContent='I could not read that. Try something like 2x^3 + 1 or sqrt(x).';return}
+try{if(c.n!=null){ok=near(comp(s)({}),c.n)}else{const u=comp(s),r=comp(c.e),xs=[0.37,0.81,1.23,1.77,2.29,2.71];const d=xs.map(x=>{const sc={x,y:c.xy?comp(c.xy)({x}):1.3+x/3};return u(sc)-r(sc)});ok=d.every(v=>isFinite(v))&&(c.c?d.every(v=>near(v,d[0])):d.every(v=>near(v,0)))}}catch(err){msg.classList.add('bad');msg.textContent='I could not read that. Try something like 2x^3 + 1 or sqrt(x).';return}
 msg.classList.add(ok?'ok':'bad');msg.textContent=ok?'Correct! Nice work.':'Not quite. Check your steps, or use the calculator and graph.';
-if(ok&&!done.includes(n)){done.push(n);save();paint()}};
-$('check').onclick=check;$('ans').onkeydown=e=>{if(e.key==='Enter')check()};
-$('show').onclick=()=>{const a=$('answer');a.hidden=!a.hidden;$('show').textContent=a.hidden?'Show answer':'Hide answer'};
+if(ok){solved.add(k);score();if(solved.size===exList(l).length&&!done.includes(n)){done.push(n);save();paint()}}};
+$('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.check!=null)check(+b.dataset.check);if(b.dataset.show!=null){const a=$('answer-'+b.dataset.show);a.hidden=!a.hidden;b.textContent=a.hidden?'Show answer':'Hide answer'}};
+$('exs').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('ans'))check(+e.target.dataset.k)};
+$('exs').addEventListener('focusin',e=>{if(e.target.classList.contains('ans'))lastAns=e.target});
+// ---- a lesson's longer explanation: steps, and a table of values that walks toward the limit
+const renderLearn=()=>{const m=L[n-1][8];if(!m||!m.steps){$('learn').innerHTML='';return}
+$('learn').innerHTML=m.steps.map(([h,t])=>`<div class="box"><b>${esc(h)}</b>${t.split('\n').map(p=>`<p style="margin:6px 0">${esc(p)}</p>`).join('')}${h===m.tableAfter&&m.table?table(m.table):''}</div>`).join('')};
+const table=tb=>{const f=comp(tb.f);return `<div class="scroll"><table style="border-collapse:collapse;width:100%;font-family:'Cambria Math',Georgia,serif;font-size:17px;margin-top:6px"><tr><th style="text-align:start;padding:4px 8px">x</th>${tb.xs.map(x=>`<td style="padding:4px 8px">${x}</td>`).join('')}</tr><tr><th style="text-align:start;padding:4px 8px">f(x)</th>${tb.xs.map(x=>{const v=f({x});return `<td style="padding:4px 8px;font-weight:700">${x===tb.a?'undefined':fmt(v)}</td>`}).join('')}</tr></table></div>`};
 
 // ---- calculator
 // [label, text to insert or a command]
@@ -207,7 +236,7 @@ $('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.
 if(k==='#eq')return calc();
 if(k==='#clear'){i.value='';$('calcout').textContent='';return}
 if(k==='#back'){const p=i.selectionStart??i.value.length;if(p>0){const m=i.value.slice(0,p).match(/(sin\(|cos\(|tan\(|ln\(|sqrt\(|abs\(|pi|ans|.)$/);const c=m?m[0].length:1;i.value=i.value.slice(0,p-c)+i.value.slice(p);i.selectionStart=i.selectionEnd=p-c}return}
-if(k==='#use'){$('ans').value=isFinite(ans)&&!/[xy]/.test(i.value)?fmt(ans):i.value;$('ans').focus();return}
+if(k==='#use'){const t=lastAns||document.querySelector('.ans');if(t){t.value=isFinite(ans)&&!/[xy]/.test(i.value)?fmt(ans):i.value;t.focus()}return}
 if(k==='#plot'){$('mine').value=i.value;$('plotmine').click();$('plot').scrollIntoView({block:'center',behavior:'smooth'});return}
 put(k)};
 const calc=()=>{const o=$('calcout');o.className='msg';const s=$('calc').value.trim();if(!s){o.textContent='';return}
@@ -222,10 +251,9 @@ const paint=()=>{$('cnt').textContent=done.length+' of '+N+' done';
 $('path').innerHTML=L.map((x,i)=>`<a href="#l${i+1}" class="${done.includes(i+1)?'done':''} ${i+1===n?'cur':''}" aria-label="Lesson ${i+1}: ${esc(x[1])}${done.includes(i+1)?', done':''}">${i+1}</a>`).join('');
 $('mark').textContent=done.includes(n)?'Done ✓':'Mark done'};
 const show=()=>{n=cur();const l=L[n-1],g=l[7];mine=null;$('mine').value='';
-$('unit').textContent='Lesson '+n+' · '+l[0];$('title').textContent=l[1];$('idea').textContent=l[2];$('example').textContent=l[3];$('exercise').textContent=l[4];
-$('answer').textContent=l[5];$('answer').hidden=true;$('show').textContent='Show answer';$('ans').value='';$('msg').textContent='';$('calc').value='';$('calcout').textContent='';
-$('ans').placeholder=l[6].n!=null?'A number, e.g. 3 or 32/3':l[6].c?'An expression (the + C is optional)':'An expression in x, e.g. 3x^2 + 1';
-$('hint').textContent=l[6].xy?'Use x and y, e.g. -x/y.':'';
+$('unit').textContent='Lesson '+n+' · '+l[0];$('title').textContent=l[1];$('idea').textContent=l[2];$('example').textContent=l[3];
+renderEx();renderLearn();lastAns=null;$('calc').value='';$('calcout').textContent='';
+
 $('slabel').textContent=g.lim!=null?'Slide x toward '+g.lim:g.t?'Move the point':(g.a&&g.a[0]===g.a[1])?'Move the right edge':'Trace the curve';$('sread').textContent='';$('s').value=g.t0!=null&&g.tx==null?Math.round((g.t0-(g.x[0]+(g.x[1]-g.x[0])*.08))/((g.x[1]-g.x[0])*.84)*1000):500;
 $('prev').href='#l'+Math.max(1,n-1);$('prev').style.visibility=n>1?'visible':'hidden';$('next').href='#l'+Math.min(N,n+1);$('next').style.visibility=n<N?'visible':'hidden';
 paint();draw()};
