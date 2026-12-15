@@ -33,7 +33,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 .read{font-size:15px;color:var(--csoft);font-weight:600}
 .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.keys button{min-height:40px;padding:6px;border-radius:10px;font-size:15px}
 .nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
-#hint{font-size:14px;color:var(--csoft)}
+#hint{font-size:14px;color:var(--csoft)}[hidden]{display:none!important}
 </style>
 <div class="top"><div><div class="soft">Mathify · daily calculus</div><h1>From limits to integrals</h1></div><div class="soft" id="cnt"></div></div>
 <nav class="path" id="path" aria-label="Lessons"></nav>
@@ -148,6 +148,9 @@ if(g.hole)dot(g.hole[0],g.hole[1],true);
 if(g.t){const [a,b]=g.tx||[x0+(x1-x0)*.08,x1-(x1-x0)*.08],x=a+(b-a)*sv(),f=fs[g.tc?1:0],y=f({x}),h=1e-4,m=(f({x:x+h})-f({x:x-h}))/(2*h);
 if(isFinite(y)&&isFinite(m)){ctx.strokeStyle='#C2185B';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x0),Y(y+m*(x0-x)));ctx.lineTo(X(x1),Y(y+m*(x1-x)));ctx.stroke();dot(x,y);
 $('sread').textContent=g.lim!=null?'x = '+fmt(x)+'  →  f(x) = '+fmt(y):'At x = '+fmt(x)+': f = '+fmt(y)+', slope = '+fmt(m);}}
+else if(!(g.a&&g.a[0]===g.a[1])){// no tangent: the slider traces a point along the curve and reads its value
+const x=x0+(x1-x0)*(.04+.92*sv()),y=fs[0]({x});ctx.strokeStyle='#C2185B';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke();ctx.setLineDash([]);
+if(isFinite(y)){dot(x,y);}$('sread').textContent=(g.a?$('sread').textContent+' · ':'')+'At x = '+fmt(x)+': f = '+fmt(y);}
 $('legend').innerHTML=g.f.map((s,i)=>`<span><i style="background:${COL[i%3]}"></i>${esc((g.names&&g.names[i])||'y = '+s)}</span>`).join('')+(g.t?`<span><i style="background:#C2185B"></i>tangent line</span>`:'')+(mine?`<span><i style="background:#C2185B"></i>yours: ${esc(mine.s)}</span>`:'');
 };
 const sv=()=>$('s').value/1000;
@@ -187,7 +190,7 @@ $('unit').textContent='Lesson '+n+' · '+l[0];$('title').textContent=l[1];$('ide
 $('answer').textContent=l[5];$('answer').hidden=true;$('show').textContent='Show answer';$('ans').value='';$('msg').textContent='';$('calc').value='';$('calcout').textContent='';
 $('ans').placeholder=l[6].n!=null?'A number, e.g. 3 or 32/3':l[6].c?'An expression (the + C is optional)':'An expression in x, e.g. 3x^2 + 1';
 $('hint').textContent=l[6].xy?'Use x and y, e.g. -x/y.':'';
-$('slide').hidden=!(g.t||(g.a&&g.a[0]===g.a[1]));$('slabel').textContent=g.lim!=null?'Slide x toward '+g.lim:g.t?'Move the point':'Move the right edge';$('sread').textContent='';$('s').value=g.t0!=null&&g.tx==null?Math.round((g.t0-(g.x[0]+(g.x[1]-g.x[0])*.08))/((g.x[1]-g.x[0])*.84)*1000):500;
+$('slabel').textContent=g.lim!=null?'Slide x toward '+g.lim:g.t?'Move the point':(g.a&&g.a[0]===g.a[1])?'Move the right edge':'Trace the curve';$('sread').textContent='';$('s').value=g.t0!=null&&g.tx==null?Math.round((g.t0-(g.x[0]+(g.x[1]-g.x[0])*.08))/((g.x[1]-g.x[0])*.84)*1000):500;
 $('prev').href='#l'+Math.max(1,n-1);$('prev').style.visibility=n>1?'visible':'hidden';$('next').href='#l'+Math.min(N,n+1);$('next').style.visibility=n<N?'visible':'hidden';
 paint();draw()};
 $('mark').onclick=()=>{done=done.includes(n)?done.filter(x=>x!==n):[...done,n];save();paint()};
