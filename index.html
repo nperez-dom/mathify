@@ -31,7 +31,7 @@ canvas{width:100%;height:280px;display:block;border-radius:12px;background:light
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--csoft);margin-top:8px}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 .read{font-size:15px;color:var(--csoft);font-weight:600}
-.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.keys button{min-height:40px;padding:6px;border-radius:10px;font-size:15px}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.keys button{min-height:46px;padding:4px;border-radius:12px;font-size:16px}.keys button.num{background:var(--card);border:1.5px solid light-dark(#D9CFF0,#4A3880);font-size:18px}#calc{font-size:20px;text-align:end}
 .nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
 #hint{font-size:14px;color:var(--csoft)}[hidden]{display:none!important}
 </style>
@@ -59,16 +59,15 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
 </div>
 
 <div class="box"><b>Calculator</b>
-<div class="row"><input id="calc" autocomplete="off" placeholder="e.g. (-2)^2 - 3   or   sqrt(2)*pi" aria-label="Calculator"><button class="sec" id="eq">=</button></div>
-<div class="keys" id="keys"></div>
+<div class="row"><input id="calc" autocomplete="off" inputmode="none" placeholder="Tap the keys below" aria-label="Calculator"><button class="sec" id="eq" hidden>=</button></div>
 <div class="msg" id="calcout" role="status"></div>
+<div class="keys" id="keys"></div>
 </div>
 
 <div class="nav"><a class="btn sec" id="prev">Previous</a><button class="pri" id="mark"></button><a class="btn sec" id="next">Next lesson</a></div>
 </article>
 <p class="soft" id="libmsg"></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
 <script>
 {
 // [unit, title, idea, example, exercise, answer shown, check, graph]
@@ -110,11 +109,31 @@ const N=L.length,$=id=>document.getElementById(id),COL=["#5B34A8","#E0670F","#1F
 let done=[];try{done=JSON.parse(localStorage.getItem('calc-done')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('calc-done',JSON.stringify(done))}catch(e){}};
 const cur=()=>{const m=/^#l(\d+)$/.exec(location.hash);const n=m?+m[1]:(L.findIndex((_,i)=>!done.includes(i+1))+1||1);return Math.min(Math.max(n,1),N)};
-const M=window.math;
-if(!M)$('libmsg').textContent='The math library could not load, so the graph, calculator and answer check are off. Check your connection and reload.';
+// A small math parser of our own: no library to load, works offline.
+// Numbers, x, y, e, pi, + - * / ^, parentheses, implicit multiplication (2x, 3(x+1), x sin x), and functions.
+const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,log:Math.log,ln:Math.log,log10:Math.log10,exp:Math.exp,abs:Math.abs,sec:v=>1/Math.cos(v),csc:v=>1/Math.sin(v),cot:v=>1/Math.tan(v)};
+const parse=src=>{const t=src.match(/\d*\.?\d+(?:e[+-]?\d+)?|[a-z]+\d*|\S/gi)||[];let i=0;const peek=()=>t[i],take=()=>t[i++],err=()=>{throw new Error('read')};
+const expr=()=>{let a=term();while(peek()==='+'||peek()==='-'){const o=take(),b=term(),l=a;a=o==='+'?s=>l(s)+b(s):s=>l(s)-b(s)}return a};
+const starts=k=>k!=null&&(/^[\d.]/.test(k)||/^[a-z]/i.test(k)||k==='(');
+const term=()=>{let a=unary();for(;;){const k=peek();if(k==='*'||k==='/'){take();const b=unary(),l=a;a=k==='*'?s=>l(s)*b(s):s=>l(s)/b(s)}else if(starts(k)){const b=power(),l=a;a=s=>l(s)*b(s)}else return a}};
+const unary=()=>{if(peek()==='-'){take();const a=unary();return s=>-a(s)}if(peek()==='+'){take();return unary()}return power()};
+const power=()=>{let a=post();if(peek()==='^'){take();const b=unary(),l=a;return s=>Math.pow(l(s),b(s))}return a};
+const post=()=>{let a=atom();while(peek()==='!'){take();const l=a;a=s=>{let v=l(s),r=1;if(v<0||v%1)return NaN;for(let k=2;k<=v;k++)r*=k;return r}}return a};
+const atom=()=>{const k=take();if(k==null)err();
+if(/^[\d.]/.test(k)){const v=parseFloat(k);if(isNaN(v))err();return()=>v}
+if(k==='('){const a=expr();if(take()!==')')err();return a}
+if(k==='|'){const a=expr();if(take()!=='|')err();return s=>Math.abs(a(s))}
+const w=k.toLowerCase();
+if(FN[w]){const f=FN[w];let a;if(peek()==='^'){take();const p=unary(),g=power();return s=>Math.pow(f(g(s)),p(s))}a=power();return s=>f(a(s))}
+if(w==='pi')return()=>Math.PI;if(w==='e')return()=>Math.E;if(w==='x')return s=>s.x;if(w==='y')return s=>s.y;if(w==='ans')return s=>s.ans??NaN;
+// letters run together, like "xy" or "xe": read one by one
+if(/^[a-z]+$/.test(w)&&w.length>1){const parts=w.match(/pi|[a-z]/g);if(parts.every(p=>['x','y','e','pi'].includes(p))){const vs=parts.map(p=>p==='pi'?()=>Math.PI:p==='e'?()=>Math.E:p==='x'?s=>s.x:s=>s.y);return s=>vs.reduce((m,f)=>m*f(s),1)}}
+err()};
+const f=expr();if(i<t.length)err();return f};
+const M=true;
 // make "2x", "3x^2", "x(" readable: implicit multiplication is on in math.js; also accept ² ³ √ π − ·
 const norm=s=>s.replace(/−/g,'-').replace(/·|×/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√\s*\(/g,'sqrt(').replace(/√\s*([a-z0-9.]+)/gi,'sqrt($1)').replace(/π/g,'pi').replace(/\bln\b/g,'log').replace(/\bsec\b/g,'1/cos').trim();
-const comp=s=>{const c=M.compile(norm(s));return sc=>{try{const v=c.evaluate(sc);return typeof v==='number'?v:(v&&typeof v.re==='number'&&Math.abs(v.im)<1e-9?v.re:NaN)}catch(e){return NaN}}};
+const comp=s=>{const c=parse(norm(s));return sc=>{try{const v=c(sc);return typeof v==='number'?v:NaN}catch(e){return NaN}}};
 let n=1,mine=null;
 
 // ---- graph
@@ -174,11 +193,28 @@ $('check').onclick=check;$('ans').onkeydown=e=>{if(e.key==='Enter')check()};
 $('show').onclick=()=>{const a=$('answer');a.hidden=!a.hidden;$('show').textContent=a.hidden?'Show answer':'Hide answer'};
 
 // ---- calculator
-const KEYS=['x^','sqrt(','sin(','cos(','tan(','log(','e','pi','(',')','/','^2'];
-$('keys').innerHTML=KEYS.map(k=>`<button class="sec" data-k="${k}">${k.replace('sqrt(','√(').replace('log(','ln(').replace('pi','π').replace('x^','xʸ')}</button>`).join('');
-$('keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const i=$('calc');const p=i.selectionStart??i.value.length;const t=k==='x^'?'^':k;i.value=i.value.slice(0,p)+t+i.value.slice(i.selectionEnd??p);i.focus();i.selectionStart=i.selectionEnd=p+t.length};
-const calc=()=>{const o=$('calcout');o.className='msg';const s=$('calc').value.trim();if(!s){o.textContent='';return}if(!M){o.textContent='The calculator needs the math library, which did not load.';return}
-try{const v=M.evaluate(norm(s));o.textContent='= '+(typeof v==='number'?fmt(v):M.format(v,{precision:6}))}catch(e){o.classList.add('bad');o.textContent=/Undefined symbol x/.test(e.message)?'That has an x in it: use Plot above to graph it.':'I could not read that.'}};
+// [label, text to insert or a command]
+const KEYS=[['sin','sin('],['cos','cos('],['tan','tan('],['ln','ln('],['√','sqrt('],['xʸ','^'],
+['x²','^2'],['(','('],[')',')'],['π','pi'],['e','e'],['x','x'],
+['7','7'],['8','8'],['9','9'],['÷','/'],['⌫','#back'],['C','#clear'],
+['4','4'],['5','5'],['6','6'],['×','*'],['|x|','abs('],['n!','!'],
+['1','1'],['2','2'],['3','3'],['−','-'],['Ans','ans'],['Use','#use'],
+['0','0'],['.','.'],['y','y'],['+','+'],['Plot','#plot'],['=','#eq']];
+$('keys').innerHTML=KEYS.map(([l,k])=>`<button type="button" class="${k==='#eq'?'pri':'sec'}${/^\d|\.$/.test(k)?' num':''}" data-k="${esc(k)}" aria-label="${esc(l)}">${esc(l)}</button>`).join('');
+let ans=NaN;
+const put=t=>{const i=$('calc'),p=i.selectionStart??i.value.length,q=i.selectionEnd??p;i.value=i.value.slice(0,p)+t+i.value.slice(q);i.selectionStart=i.selectionEnd=p+t.length};
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,i=$('calc');
+if(k==='#eq')return calc();
+if(k==='#clear'){i.value='';$('calcout').textContent='';return}
+if(k==='#back'){const p=i.selectionStart??i.value.length;if(p>0){const m=i.value.slice(0,p).match(/(sin\(|cos\(|tan\(|ln\(|sqrt\(|abs\(|pi|ans|.)$/);const c=m?m[0].length:1;i.value=i.value.slice(0,p-c)+i.value.slice(p);i.selectionStart=i.selectionEnd=p-c}return}
+if(k==='#use'){$('ans').value=isFinite(ans)&&!/[xy]/.test(i.value)?fmt(ans):i.value;$('ans').focus();return}
+if(k==='#plot'){$('mine').value=i.value;$('plotmine').click();$('plot').scrollIntoView({block:'center',behavior:'smooth'});return}
+put(k)};
+const calc=()=>{const o=$('calcout');o.className='msg';const s=$('calc').value.trim();if(!s){o.textContent='';return}
+let f;try{f=parse(norm(s))}catch(e){o.classList.add('bad');o.textContent='I could not read that. Check the brackets.';return}
+if(/(^|[^a-z])[xy]([^a-z]|$)|\d[xy]|[xy]\d/i.test(norm(s))){o.textContent='That has x in it: tap Plot to graph it, or Use to put it in your answer.';return}
+const v=f({ans});if(!isFinite(v)){o.classList.add('bad');o.textContent='Undefined (for example, dividing by 0 or √ of a negative).';return}
+ans=v;o.textContent='= '+fmt(v)};
 $('eq').onclick=calc;$('calc').onkeydown=e=>{if(e.key==='Enter')calc()};
 
 // ---- lesson
