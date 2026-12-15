@@ -1,83 +1,197 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calculus course</title>
-<meta name="claude:search" content="A 30-lesson calculus course from limits to integration techniques. Each lesson has a short explanation, a worked example and one exercise with a hidden answer to reveal. Lessons are bite-sized, like a daily language-app lesson, and can be marked done.">
+<title>Mathify · Daily calculus</title>
+<meta name="description" content="A 30-lesson calculus course from limits to integrals, with a graph for each lesson, a built-in calculator and answers that check themselves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#5B34A8,#2F1B5C);--ink:#fff;--soft:light-dark(#E4DBF4,#C6C1D3);--card:light-dark(#fff,#241547);--cink:light-dark(#2F1B5C,#F2EEFA);--csoft:light-dark(#5E4E80,#C6C1D3);--acc:#D8F57A;--onacc:#2F1B5C;--track:light-dark(#7757B7,#524278)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#5B34A8,#2F1B5C);--ink:#fff;--soft:light-dark(#E4DBF4,#C6C1D3);--card:light-dark(#fff,#241547);--cink:light-dark(#2F1B5C,#F2EEFA);--csoft:light-dark(#5E4E80,#C6C1D3);--well:light-dark(#F1ECFB,#33215F);--acc:#D8F57A;--onacc:#2F1B5C;--track:light-dark(#7757B7,#524278);--ok:light-dark(#1E7B45,#8BE3A9);--bad:light-dark(#B3261E,#FFB4AB)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:40px;line-height:1.05;margin:8px 0 4px;font-weight:800}
-h2{font-size:30px;line-height:1.1;margin:4px 0 12px;font-weight:800;color:var(--cink)}
-button,a.btn{font:inherit;font-weight:800;border:0;border-radius:99px;padding:12px 22px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-size:36px;line-height:1.05;margin:6px 0 4px;font-weight:800}
+h2{font-size:28px;line-height:1.1;margin:4px 0 12px;font-weight:800;color:var(--cink)}
+button,a.btn{font:inherit;font-weight:800;border:0;border-radius:99px;padding:10px 20px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+input{font:16px/1.4 "Cambria Math",Georgia,serif;width:100%;padding:12px 14px;border-radius:14px;border:2px solid light-dark(#D9CFF0,#4A3880);background:var(--card);color:var(--cink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.soft{color:var(--soft)}
-.path{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin:20px 0}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.soft{color:var(--soft)}
+.path{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin:18px 0}
 .path a{aspect-ratio:1;border-radius:50%;background:var(--track);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px;text-decoration:none}
 .path a.done{background:var(--acc);color:var(--onacc)}.path a.cur{outline:3px solid var(--acc);outline-offset:2px}
-.card{background:var(--card);color:var(--cink);border-radius:24px;padding:24px;margin-top:8px}
-.unit{color:var(--csoft);font-weight:600}.box{background:light-dark(#F1ECFB,#33215F);border-radius:16px;padding:14px 16px;margin:14px 0}
-.box b{display:block;margin-bottom:4px}.ans{display:none;margin-top:10px}.ans.on{display:block}
+.card{background:var(--card);color:var(--cink);border-radius:24px;padding:22px;margin-top:8px}
+.unit{color:var(--csoft);font-weight:600}.box{background:var(--well);border-radius:16px;padding:14px 16px;margin:14px 0}
+.box>b{display:block;margin-bottom:6px}
 .math{font-family:"Cambria Math",Georgia,serif;font-size:18px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pri{background:var(--acc);color:var(--onacc)}.sec{background:light-dark(#E5DDF6,#3E2A70);color:var(--cink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.row input{flex:1 1 200px;width:auto}
+.pri{background:var(--acc);color:var(--onacc)}.sec{background:light-dark(#E5DDF6,#3E2A70);color:var(--cink)}
+.msg{font-weight:800;margin-top:8px;min-height:1.5em}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+canvas{width:100%;height:280px;display:block;border-radius:12px;background:light-dark(#fff,#1B1036);touch-action:pan-y}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--csoft);margin-top:8px}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+input[type=range]{padding:0;border:0;background:none;accent-color:#5B34A8}
+.read{font-size:15px;color:var(--csoft);font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.keys button{min-height:40px;padding:6px;border-radius:10px;font-size:15px}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+#hint{font-size:14px;color:var(--csoft)}
 </style>
-<div class="top"><div><div class="soft">Daily calculus</div><h1>From limits to integrals</h1></div><div class="soft" id="cnt"></div></div>
+<div class="top"><div><div class="soft">Mathify · daily calculus</div><h1>From limits to integrals</h1></div><div class="soft" id="cnt"></div></div>
 <nav class="path" id="path" aria-label="Lessons"></nav>
-<article class="card" id="lesson"></article>
+
+<article class="card">
+<div class="unit" id="unit"></div><h2 id="title"></h2>
+<p id="idea"></p>
+<div class="box"><b>Example</b><span class="math" id="example"></span></div>
+
+<div class="box"><b>See it</b>
+<canvas id="plot" aria-label="Graph for this lesson"></canvas>
+<div class="legend" id="legend"></div>
+<div id="slide" class="row"><label for="s" class="read" id="slabel">Move the point</label><input type="range" id="s" min="0" max="1000" value="500"><span class="read" id="sread"></span></div>
+<div class="row"><input id="mine" placeholder="Plot your own: e.g. x^2 - 3" aria-label="Your own function to plot"><button class="sec" id="plotmine">Plot</button></div>
+</div>
+
+<div class="box"><b>Your turn</b><span class="math" id="exercise"></span>
+<div class="row"><input id="ans" autocomplete="off" aria-label="Your answer"><button class="pri" id="check">Check</button></div>
+<div id="hint"></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="row"><button class="sec" id="show">Show answer</button></div>
+<div id="answer" class="math" hidden></div>
+</div>
+
+<div class="box"><b>Calculator</b>
+<div class="row"><input id="calc" autocomplete="off" placeholder="e.g. (-2)^2 - 3   or   sqrt(2)*pi" aria-label="Calculator"><button class="sec" id="eq">=</button></div>
+<div class="keys" id="keys"></div>
+<div class="msg" id="calcout" role="status"></div>
+</div>
+
+<div class="nav"><a class="btn sec" id="prev">Previous</a><button class="pri" id="mark"></button><a class="btn sec" id="next">Next lesson</a></div>
+</article>
+<p class="soft" id="libmsg"></p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
 <script>
 {
+// [unit, title, idea, example, exercise, answer shown, check, graph]
+// check: {n: number} or {e: expression in x (and y)}, c: true lets a constant differ (+C)
+// graph: f: curves, x/y: window, t: tangent slider on curve 0, a: shaded area [from, to] (under curve 0, or between curve 0 and 1 when b), hole, vx: vertical asymptote, hy: horizontal line, pts
 const L=[
-["Functions & limits","What a function is","A function takes an input x and gives exactly one output f(x). Calculus studies how that output changes as x changes.","f(x) = 2x + 1 → f(3) = 7, f(4) = 9. Each step of 1 in x adds 2 to f.","If g(x) = x² − 3, find g(−2).","g(−2) = 4 − 3 = 1"],
-["Functions & limits","Slope of a line","Slope = rise / run = (y₂ − y₁)/(x₂ − x₁). It is the rate of change of a straight line, the same everywhere.","Through (1, 2) and (3, 8): slope = 6/2 = 3.","Slope through (0, 5) and (4, −3)?","(−3 − 5)/4 = −2"],
-["Functions & limits","The idea of a limit","lim x→a f(x) = L means f(x) gets as close to L as we like when x is close enough to a — whatever happens exactly at a.","lim x→2 (x² − 4)/(x − 2): factor → (x+2), so the limit is 4, though x = 2 itself is undefined.","Find lim x→3 (x² − 9)/(x − 3).","Factor to x + 3 → 6"],
-["Functions & limits","Limit laws","Limits of sums, products and quotients are sums, products and quotients of limits (if the denominator's limit isn't 0). For polynomials, just plug in.","lim x→1 (3x² + x) = 3 + 1 = 4.","lim x→2 (x³ − 2x)?","8 − 4 = 4"],
-["Functions & limits","Limits at infinity","As x → ∞, divide top and bottom by the highest power of x. Terms like 1/x go to 0.","lim (3x² + 1)/(x² − 5) = 3/1 = 3.","lim x→∞ (4x + 7)/(2x − 1)?","4/2 = 2"],
-["Functions & limits","Continuity","f is continuous at a if f(a) exists, the limit exists, and they are equal: no holes, jumps or blow-ups.","1/x is not continuous at 0; x² is continuous everywhere.","Where is (x+1)/(x−4) not continuous?","At x = 4"],
-["Derivatives","The derivative","f′(x) = lim h→0 [f(x+h) − f(x)]/h: the slope of the tangent line, the instant rate of change.","f(x) = x²: [(x+h)² − x²]/h = 2x + h → 2x.","Use the definition for f(x) = 3x.","[3(x+h) − 3x]/h = 3"],
-["Derivatives","Power rule","d/dx xⁿ = n·xⁿ⁻¹. Constants vanish, and constant factors stay.","d/dx (5x³) = 15x². d/dx (7) = 0.","Differentiate 4x⁵ − 2x + 9.","20x⁴ − 2"],
-["Derivatives","Sums and roots","Differentiate term by term. Roots and fractions are powers: √x = x^½, 1/x = x⁻¹.","d/dx √x = ½x^−½ = 1/(2√x).","Differentiate 1/x² + √x.","−2/x³ + 1/(2√x)"],
-["Derivatives","Product rule","(fg)′ = f′g + fg′.","d/dx [x²·sin x] = 2x sin x + x² cos x.","Differentiate x³(x + 1) with the product rule.","3x²(x+1) + x³ = 4x³ + 3x²"],
-["Derivatives","Quotient rule","(f/g)′ = (f′g − fg′)/g². Low d-high minus high d-low, over low squared.","d/dx [x/(x+1)] = [(x+1) − x]/(x+1)² = 1/(x+1)².","Differentiate (2x)/(x² + 1).","(2(x²+1) − 4x²)/(x²+1)² = (2 − 2x²)/(x²+1)²"],
-["Derivatives","Chain rule","For f(g(x)): derivative of the outside at the inside, times the derivative of the inside: f′(g(x))·g′(x).","d/dx (3x + 1)⁵ = 5(3x+1)⁴·3 = 15(3x+1)⁴.","Differentiate (x² + 1)³.","3(x²+1)²·2x = 6x(x²+1)²"],
-["Derivatives","Trig derivatives","(sin x)′ = cos x, (cos x)′ = −sin x, (tan x)′ = sec² x.","d/dx sin(2x) = 2cos(2x) by the chain rule.","Differentiate cos(x²).","−sin(x²)·2x"],
-["Derivatives","Exp and log","(eˣ)′ = eˣ. (ln x)′ = 1/x. With the chain rule: (e^g)′ = g′e^g.","d/dx e^(3x) = 3e^(3x). d/dx ln(x²) = 2x/x² = 2/x.","Differentiate e^(x²) + ln(5x).","2x·e^(x²) + 1/x"],
-["Derivatives","Implicit differentiation","When y is mixed with x, differentiate both sides, treating y as a function (y² → 2y·y′), then solve for y′.","x² + y² = 25 → 2x + 2y y′ = 0 → y′ = −x/y.","Find y′ if xy = 6.","y + x y′ = 0 → y′ = −y/x"],
-["Applications","Tangent lines","Tangent at x = a: y = f(a) + f′(a)(x − a).","f = x² at a = 3: f = 9, f′ = 6 → y = 9 + 6(x − 3).","Tangent of f = x³ at x = 1?","y = 1 + 3(x − 1), i.e. y = 3x − 2"],
-["Applications","Increasing and decreasing","f′ > 0: f rises. f′ < 0: f falls. Critical points are where f′ = 0 or doesn't exist.","f = x² − 4x: f′ = 2x − 4, falls for x < 2, rises for x > 2.","Where does x³ − 3x rise?","f′ = 3x² − 3 > 0 for x < −1 or x > 1"],
-["Applications","Maxima and minima","At a critical point, f″ > 0 means a local minimum, f″ < 0 a local maximum.","f = x² − 4x: x = 2, f″ = 2 > 0 → minimum f(2) = −4.","Classify the critical points of x³ − 3x.","x = −1: f″ = −6, max. x = 1: f″ = 6, min"],
-["Applications","Concavity","f″ > 0: concave up (a cup). f″ < 0: concave down (a cap). Where it changes sign: an inflection point.","f = x³: f″ = 6x, inflection at x = 0.","Inflection point of x³ − 6x²?","f″ = 6x − 12 = 0 → x = 2"],
-["Applications","Optimization","Write the quantity to maximize in one variable, differentiate, set to 0, check the ends.","Fence 40 m, rectangle: A = x(20 − x), A′ = 20 − 2x = 0 → 10 × 10.","Two positive numbers sum to 12. Maximize their product.","x(12 − x): x = 6, product 36"],
-["Applications","Related rates","Variables change in time: differentiate the relation with respect to t.","Circle A = πr², dr/dt = 2 → dA/dt = 2πr·2. At r = 5: 20π.","Square side grows 3 cm/s. How fast is area growing at side 4?","dA/dt = 2s·ds/dt = 24 cm²/s"],
-["Applications","L'Hôpital's rule","For 0/0 or ∞/∞, lim f/g = lim f′/g′.","lim x→0 sin x / x = lim cos x / 1 = 1.","lim x→0 (eˣ − 1)/x?","lim eˣ/1 = 1"],
-["Integrals","Antiderivatives","F is an antiderivative of f if F′ = f. ∫xⁿ dx = xⁿ⁺¹/(n+1) + C (n ≠ −1).","∫3x² dx = x³ + C.","∫(4x³ + 2) dx?","x⁴ + 2x + C"],
-["Integrals","Basic integrals","∫eˣ = eˣ + C, ∫1/x = ln|x| + C, ∫cos x = sin x + C, ∫sin x = −cos x + C.","∫(eˣ + 1/x) dx = eˣ + ln|x| + C.","∫(sin x + 3) dx?","−cos x + 3x + C"],
-["Integrals","Area and Riemann sums","∫ₐᵇ f dx is the signed area under f: the limit of sums of thin rectangles f(xᵢ)Δx.","Under f = 2 from 0 to 5: a rectangle of area 10.","Area under f = x from 0 to 4 (a triangle)?","½·4·4 = 8"],
-["Integrals","Fundamental theorem","∫ₐᵇ f dx = F(b) − F(a), where F′ = f. Differentiation and integration undo each other.","∫₀² x² dx = 8/3 − 0 = 8/3.","∫₁³ 2x dx?","9 − 1 = 8"],
-["Integrals","Substitution","Spot an inside g and its derivative g′: let u = g(x), du = g′dx.","∫2x(x²+1)⁴ dx, u = x²+1 → ∫u⁴ du = (x²+1)⁵/5 + C.","∫cos(3x) dx?","u = 3x → sin(3x)/3 + C"],
-["Techniques","Integration by parts","∫u dv = uv − ∫v du. Pick u to get simpler when differentiated.","∫x eˣ dx: u = x, dv = eˣ → x eˣ − eˣ + C.","∫x cos x dx?","x sin x + cos x + C"],
-["Techniques","Area between curves","Area = ∫ (top − bottom) dx between the crossing points.","y = x and y = x² cross at 0 and 1: ∫₀¹ (x − x²) dx = 1/6.","Area between y = 4 and y = x² ?","Cross at ±2: ∫(4 − x²) = 32/3"],
-["Techniques","Average value and review","Average of f on [a, b] = (1/(b − a))∫ₐᵇ f dx. You now have the core of a first calculus course.","Average of x² on [0, 3] = (1/3)·9 = 3.","Average of 2x on [0, 4]?","(1/4)·16 = 4"]
+["Limits","What a function is","A function takes an input x and gives exactly one output f(x). Calculus studies how that output changes as x changes.","f(x) = 2x + 1 gives f(3) = 7, f(4) = 9: each step of 1 in x adds 2.","If g(x) = x² − 3, find g(−2).","g(−2) = 4 − 3 = 1",{n:1},{f:["x^2-3","2x+1"],x:[-4,4],y:[-5,9],pts:[[-2,1]]}],
+["Limits","Slope of a line","Slope = rise / run = (y₂ − y₁)/(x₂ − x₁): the rate of change of a straight line, the same everywhere.","Through (1, 2) and (3, 8): slope = 6/2 = 3.","Slope through (0, 5) and (4, −3)?","(−3 − 5)/4 = −2",{n:-2},{f:["5-2x"],x:[-2,6],y:[-6,8],pts:[[0,5],[4,-3]],t:1}],
+["Limits","The idea of a limit","lim x→a f(x) = L means f(x) gets as close to L as we like when x is close enough to a, whatever happens at a itself.","lim x→2 (x² − 4)/(x − 2): factor to x + 2, so the limit is 4.","Find lim x→3 (x² − 9)/(x − 3).","Factor to x + 3, so 6",{n:6},{f:["(x^2-9)/(x-3)"],x:[-1,6],y:[0,10],hole:[3,6],t:1,tx:[0.5,5.5],lim:3}],
+["Limits","Limit laws","Limits of sums, products and quotients are the sums, products and quotients of the limits. For polynomials, just plug in.","lim x→1 (3x² + x) = 3 + 1 = 4.","lim x→2 (x³ − 2x)?","8 − 4 = 4",{n:4},{f:["x^3-2x"],x:[-3,3],y:[-6,8],pts:[[2,4]]}],
+["Limits","Limits at infinity","As x → ∞, divide top and bottom by the highest power of x. Terms like 1/x go to 0.","lim (3x² + 1)/(x² − 5) = 3/1 = 3.","lim x→∞ (4x + 7)/(2x − 1)?","4/2 = 2",{n:2},{f:["(4x+7)/(2x-1)"],x:[-20,40],y:[-6,10],hy:2,vx:0.5}],
+["Limits","Continuity","f is continuous at a if f(a) exists, the limit exists, and they are equal: no holes, jumps or blow-ups.","1/x is not continuous at 0; x² is continuous everywhere.","At which x is (x + 1)/(x − 4) not continuous?","At x = 4",{n:4},{f:["(x+1)/(x-4)"],x:[-4,12],y:[-10,10],vx:4,hy:1}],
+["Derivatives","The derivative","f′(x) = lim h→0 [f(x+h) − f(x)]/h: the slope of the tangent line, the instant rate of change.","f(x) = x²: [(x+h)² − x²]/h = 2x + h, which goes to 2x.","Use the definition for f(x) = 3x. What is f′(x)?","[3(x+h) − 3x]/h = 3",{e:"3"},{f:["x^2","2x"],x:[-3,3],y:[-4,9],t:1,names:["f(x) = x²","f′(x) = 2x"]}],
+["Derivatives","Power rule","d/dx xⁿ = n·xⁿ⁻¹. Constants vanish, constant factors stay.","d/dx (5x³) = 15x². d/dx 7 = 0.","Differentiate 4x⁵ − 2x + 9.","20x⁴ − 2",{e:"20x^4-2"},{f:["x^3","3x^2"],x:[-2.5,2.5],y:[-8,10],t:1,names:["x³","3x²"]}],
+["Derivatives","Sums and roots","Differentiate term by term. Roots and fractions are powers: √x = x^½, 1/x = x⁻¹.","d/dx √x = ½x^−½ = 1/(2√x).","Differentiate 1/x² + √x.","−2/x³ + 1/(2√x)",{e:"-2/x^3+1/(2sqrt(x))"},{f:["sqrt(x)","1/(2sqrt(x))"],x:[0,6],y:[-0.5,3],t:1,tx:[0.2,6],names:["√x","1/(2√x)"]}],
+["Derivatives","Product rule","(fg)′ = f′g + fg′.","d/dx x²·sin x = 2x sin x + x² cos x.","Differentiate x³(x + 1) with the product rule.","3x²(x + 1) + x³ = 4x³ + 3x²",{e:"4x^3+3x^2"},{f:["x^3(x+1)","4x^3+3x^2"],x:[-2,1.5],y:[-3,6],t:1}],
+["Derivatives","Quotient rule","(f/g)′ = (f′g − fg′)/g².","d/dx x/(x + 1) = 1/(x + 1)².","Differentiate 2x/(x² + 1).","(2 − 2x²)/(x² + 1)²",{e:"(2-2x^2)/(x^2+1)^2"},{f:["2x/(x^2+1)","(2-2x^2)/(x^2+1)^2"],x:[-5,5],y:[-1.5,2.5],t:1}],
+["Derivatives","Chain rule","For f(g(x)): the derivative of the outside at the inside, times the derivative of the inside.","d/dx (3x + 1)⁵ = 5(3x + 1)⁴·3.","Differentiate (x² + 1)³.","6x(x² + 1)²",{e:"6x(x^2+1)^2"},{f:["(x^2+1)^3","6x(x^2+1)^2"],x:[-1.5,1.5],y:[-10,14],t:1}],
+["Derivatives","Trig derivatives","(sin x)′ = cos x, (cos x)′ = −sin x, (tan x)′ = sec² x.","d/dx sin 2x = 2 cos 2x.","Differentiate cos(x²).","−2x sin(x²)",{e:"-2x*sin(x^2)"},{f:["sin(x)","cos(x)"],x:[-6.5,6.5],y:[-1.8,1.8],t:1,names:["sin x","cos x = its slope"]}],
+["Derivatives","Exp and log","(eˣ)′ = eˣ and (ln x)′ = 1/x. With the chain rule: (e^g)′ = g′·e^g.","d/dx e^(3x) = 3e^(3x).","Differentiate e^(x²) + ln(5x).","2x·e^(x²) + 1/x",{e:"2x*e^(x^2)+1/x"},{f:["e^x","log(x)","1/x"],x:[-3,4],y:[-3,6],t:1,names:["eˣ (its own slope)","ln x","1/x"]}],
+["Derivatives","Implicit differentiation","When y is mixed with x, differentiate both sides, treating y² as 2y·y′, then solve for y′.","x² + y² = 25 gives 2x + 2y y′ = 0, so y′ = −x/y.","Find y′ if xy = 6 (answer in x and y).","y + x y′ = 0, so y′ = −y/x",{e:"-y/x",xy:"6/x"},{f:["6/x"],x:[0,8],y:[0,8],t:1,tx:[0.8,7.5],names:["xy = 6"]}],
+["Applications","Tangent lines","The tangent at x = a is y = f(a) + f′(a)(x − a).","f = x² at 3: y = 9 + 6(x − 3).","Tangent line of x³ at x = 1? (y = …)","y = 3x − 2",{e:"3x-2"},{f:["x^3"],x:[-2,2],y:[-4,4],t:1,t0:1}],
+["Applications","Rising and falling","f′ > 0: f rises. f′ < 0: f falls. Critical points are where f′ = 0 or is undefined.","x² − 4x: f′ = 2x − 4, falls before 2, rises after.","x³ − 3x falls between its two critical points. At which positive x does it start rising again?","f′ = 3x² − 3 = 0 at x = ±1; it rises again after x = 1",{n:1},{f:["x^3-3x","3x^2-3"],x:[-2.5,2.5],y:[-4,6],t:1}],
+["Applications","Maxima and minima","At a critical point, f″ > 0 means a local minimum and f″ < 0 a local maximum.","x² − 4x: x = 2, f″ = 2, a minimum of −4.","What is the local minimum value of x³ − 3x?","At x = 1, f″ = 6 > 0, so the minimum is 1 − 3 = −2",{n:-2},{f:["x^3-3x"],x:[-2.5,2.5],y:[-4,4],t:1,pts:[[-1,2],[1,-2]]}],
+["Applications","Concavity","f″ > 0: concave up, a cup. f″ < 0: concave down, a cap. Where it flips: an inflection point.","x³: f″ = 6x, inflection at 0.","At which x does x³ − 6x² have its inflection point?","f″ = 6x − 12 = 0, so x = 2",{n:2},{f:["x^3-6x^2","6x-12"],x:[-2,6],y:[-36,14],t:1,pts:[[2,-16]],names:["x³ − 6x²","f″ = 6x − 12"]}],
+["Applications","Optimization","Write the quantity in one variable, differentiate, set it to 0, check the ends.","40 m of fence: A = x(20 − x), best at 10 × 10.","Two positive numbers sum to 12. What is the largest possible product?","x(12 − x) peaks at x = 6: 6 · 6 = 36",{n:36},{f:["x(12-x)"],x:[0,12],y:[0,40],t:1,names:["product x(12 − x)"]}],
+["Applications","Related rates","When quantities change in time, differentiate their relation with respect to t.","A = πr², dr/dt = 2: at r = 5, dA/dt = 20π.","A square's side grows 3 cm/s. How fast (cm²/s) does its area grow at side 4?","dA/dt = 2s · ds/dt = 2 · 4 · 3 = 24",{n:24},{f:["x^2"],x:[0,6],y:[0,30],t:1,names:["area A = s²"]}],
+["Applications","L'Hôpital's rule","For 0/0 or ∞/∞, lim f/g = lim f′/g′.","lim x→0 sin x / x = lim cos x / 1 = 1.","lim x→0 (eˣ − 1)/x?","lim eˣ/1 = 1",{n:1},{f:["(e^x-1)/x","sin(x)/x"],x:[-4,4],y:[-0.5,3],hole:[0,1],names:["(eˣ − 1)/x","sin x / x"]}],
+["Integrals","Antiderivatives","F is an antiderivative of f if F′ = f. ∫xⁿ dx = xⁿ⁺¹/(n + 1) + C, for n ≠ −1.","∫3x² dx = x³ + C.","∫(4x³ + 2) dx?","x⁴ + 2x + C",{e:"x^4+2x",c:1},{f:["x^4+2x","4x^3+2"],x:[-2,1.6],y:[-6,8],t:1,names:["F = x⁴ + 2x","f = F′"]}],
+["Integrals","Basic integrals","∫eˣ = eˣ, ∫1/x = ln|x|, ∫cos x = sin x, ∫sin x = −cos x, each + C.","∫(eˣ + 1/x) dx = eˣ + ln|x| + C.","∫(sin x + 3) dx?","−cos x + 3x + C",{e:"-cos(x)+3x",c:1},{f:["sin(x)+3","-cos(x)+3x"],x:[-1,7],y:[-2,22],a:[0,0],names:["f = sin x + 3","F = −cos x + 3x"]}],
+["Integrals","Area and sums","The integral from a to b of f is the signed area under f: the limit of sums of thin rectangles.","Under f = 2 from 0 to 5: area 10.","Area under f = x from 0 to 4?","A triangle: ½ · 4 · 4 = 8",{n:8},{f:["x"],x:[-1,6],y:[-1,6],a:[0,4],rects:8}],
+["Integrals","Fundamental theorem","The integral from a to b of f = F(b) − F(a), where F′ = f.","∫ from 0 to 2 of x² dx = 8/3.","∫ from 1 to 3 of 2x dx?","x² from 1 to 3: 9 − 1 = 8",{n:8},{f:["2x"],x:[-1,5],y:[-1,10],a:[1,3]}],
+["Integrals","Substitution","Spot an inside g and its derivative: let u = g(x), du = g′(x) dx.","∫2x(x² + 1)⁴ dx = (x² + 1)⁵/5 + C.","∫cos(3x) dx?","sin(3x)/3 + C",{e:"sin(3x)/3",c:1},{f:["cos(3x)","sin(3x)/3"],x:[-3,3],y:[-1.5,1.5],t:1,tc:1,names:["f = cos 3x","F = sin(3x)/3"]}],
+["Techniques","Integration by parts","∫u dv = uv − ∫v du. Pick u to get simpler when differentiated.","∫x eˣ dx = x eˣ − eˣ + C.","∫x cos x dx?","x sin x + cos x + C",{e:"x*sin(x)+cos(x)",c:1},{f:["x*cos(x)","x*sin(x)+cos(x)"],x:[-6,6],y:[-6,6],t:1,tc:1,names:["f = x cos x","F = x sin x + cos x"]}],
+["Techniques","Area between curves","Area = ∫ (top − bottom) dx between the crossing points.","y = x and y = x² from 0 to 1: area 1/6.","Area between y = 4 and y = x²?","They cross at ±2: ∫(4 − x²) from −2 to 2 = 32/3",{n:32/3},{f:["4","x^2"],x:[-3,3],y:[-1,6],a:[-2,2],b:1}],
+["Techniques","Average value","The average of f on [a, b] is its integral over [a, b], divided by b − a.","x² on [0, 3]: 9/3 = 3.","Average of 2x on [0, 4]?","16/4 = 4",{n:4},{f:["2x"],x:[-1,5],y:[-1,9],a:[0,4],hy:4,names:["2x","average = 4"]}]
 ];
-const key='calc-done';let done=[];try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const cur=()=>{const m=/^#l(\d+)$/.exec(location.hash);const n=m?+m[1]:(L.findIndex((_,i)=>!done.includes(i+1))+1||1);return Math.min(Math.max(n,1),L.length)};
-const draw=()=>{const n=cur(),l=L[n-1];
-document.getElementById('cnt').textContent=done.length+' of '+L.length+' done';
-document.getElementById('path').innerHTML=L.map((x,i)=>`<a href="#l${i+1}" class="${done.includes(i+1)?'done':''} ${i+1===n?'cur':''}" aria-label="Lesson ${i+1}: ${esc(x[1])}">${i+1}</a>`).join('');
-document.getElementById('lesson').innerHTML=`<div class="unit">Lesson ${n} · ${esc(l[0])}</div><h2>${esc(l[1])}</h2><p>${esc(l[2])}</p>
-<div class="box"><b>Example</b><span class="math">${esc(l[3])}</span></div>
-<div class="box"><b>Your turn</b><span class="math">${esc(l[4])}</span><div class="ans" id="ans"><b>Answer</b><span class="math">${esc(l[5])}</span></div></div>
-<div class="row"><button class="sec" id="show">Show answer</button><button class="pri" id="mark">${done.includes(n)?'Done ✓':'Mark done'}</button>${n<L.length?`<a class="btn sec" href="#l${n+1}">Next lesson</a>`:''}</div>`;
-document.getElementById('show').onclick=()=>document.getElementById('ans').classList.toggle('on');
-document.getElementById('mark').onclick=()=>{done=done.includes(n)?done.filter(x=>x!==n):[...done,n];save();draw()};
+const N=L.length,$=id=>document.getElementById(id),COL=["#5B34A8","#E0670F","#1F8A70"];
+let done=[];try{done=JSON.parse(localStorage.getItem('calc-done')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('calc-done',JSON.stringify(done))}catch(e){}};
+const cur=()=>{const m=/^#l(\d+)$/.exec(location.hash);const n=m?+m[1]:(L.findIndex((_,i)=>!done.includes(i+1))+1||1);return Math.min(Math.max(n,1),N)};
+const M=window.math;
+if(!M)$('libmsg').textContent='The math library could not load, so the graph, calculator and answer check are off. Check your connection and reload.';
+// make "2x", "3x^2", "x(" readable: implicit multiplication is on in math.js; also accept ² ³ √ π − ·
+const norm=s=>s.replace(/−/g,'-').replace(/·|×/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√\s*\(/g,'sqrt(').replace(/√\s*([a-z0-9.]+)/gi,'sqrt($1)').replace(/π/g,'pi').replace(/\bln\b/g,'log').replace(/\bsec\b/g,'1/cos').trim();
+const comp=s=>{const c=M.compile(norm(s));return sc=>{try{const v=c.evaluate(sc);return typeof v==='number'?v:(v&&typeof v.re==='number'&&Math.abs(v.im)<1e-9?v.re:NaN)}catch(e){return NaN}}};
+let n=1,mine=null;
+
+// ---- graph
+const cv=$('plot'),ctx=cv.getContext('2d');
+const draw=()=>{if(!M)return;const l=L[n-1],g=l[7],W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
+const dark=matchMedia('(prefers-color-scheme: dark)').matches,ink=dark?'#C6C1D3':'#5E4E80',grid=dark?'#33215F':'#EEE8F8';
+const [x0,x1]=g.x,[y0,y1]=g.y,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+ctx.clearRect(0,0,W,H);ctx.lineWidth=1;ctx.strokeStyle=grid;ctx.font='12px Nunito,sans-serif';
+const step=v=>{const r=v/8,p=10**Math.floor(Math.log10(r));return [1,2,5,10].map(k=>k*p).find(k=>k>=r)};
+const sx=step(x1-x0),sy=step(y1-y0);
+for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx){ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke()}
+for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y));ctx.stroke()}
+ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=1.5;
+if(y0<0&&y1>0){ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke()}
+if(x0<0&&x1>0){ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke()}
+for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx)if(Math.abs(x)>1e-9)ctx.fillText(+x.toFixed(4),X(x)+3,Math.min(Math.max(Y(0)+14,14),H-4));
+for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy)if(Math.abs(y)>1e-9)ctx.fillText(+y.toFixed(4),Math.min(Math.max(X(0)+4,4),W-30),Y(y)-3);
+const fs=g.f.map(comp),curve=(f,col,w=3,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();let up=false,py=0;for(let i=0;i<=W;i++){const x=x0+(x1-x0)*i/W,y=f({x});if(!isFinite(y)||(up&&Math.abs(Y(y)-py)>H)){up=false;continue}const yy=Y(y);up?ctx.lineTo(i,yy):ctx.moveTo(i,yy);up=true;py=yy}ctx.stroke();ctx.setLineDash([])};
+// area
+if(g.a){const [a,b]=g.a[0]===g.a[1]?[0,sv()*(x1)]:g.a,lo=g.b?fs[1]:()=>0;ctx.fillStyle='rgba(216,245,122,.55)';ctx.beginPath();const k=200;for(let i=0;i<=k;i++){const x=a+(b-a)*i/k;ctx.lineTo(X(x),Y(fs[0]({x})))}for(let i=k;i>=0;i--){const x=a+(b-a)*i/k;ctx.lineTo(X(x),Y(lo({x})))}ctx.fill();
+if(g.rects){ctx.strokeStyle='#5B34A8';ctx.lineWidth=1;const m=g.rects,d=(b-a)/m;for(let i=0;i<m;i++){const x=a+i*d,y=fs[0]({x:x+d});ctx.strokeRect(X(x),Y(y),X(x+d)-X(x),Y(0)-Y(y))}}
+let s=0;const k2=400,h=(b-a)/k2;for(let i=0;i<=k2;i++){const x=a+i*h,v=fs[0]({x})-lo({x});s+=v*(i===0||i===k2?1:i%2?4:2)}s*=h/3;$('sread').textContent='Area from '+fmt(a)+' to '+fmt(b)+' = '+fmt(s)}
+if(g.vx!=null){ctx.strokeStyle=ink;ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(g.vx),0);ctx.lineTo(X(g.vx),H);ctx.stroke();ctx.setLineDash([])}
+if(g.hy!=null){ctx.strokeStyle=COL[2];ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y(g.hy));ctx.lineTo(W,Y(g.hy));ctx.stroke();ctx.setLineDash([])}
+fs.forEach((f,i)=>curve(f,COL[i%3],i?2.5:3.5));
+if(mine)curve(mine.f,'#C2185B',2.5,[8,5]);
+const dot=(x,y,open)=>{ctx.beginPath();ctx.arc(X(x),Y(y),6,0,7);ctx.fillStyle=open?(dark?'#1B1036':'#fff'):'#5B34A8';ctx.fill();ctx.strokeStyle='#5B34A8';ctx.lineWidth=2.5;ctx.stroke()};
+(g.pts||[]).forEach(p=>dot(p[0],p[1]));
+if(g.hole)dot(g.hole[0],g.hole[1],true);
+// tangent slider
+if(g.t){const [a,b]=g.tx||[x0+(x1-x0)*.08,x1-(x1-x0)*.08],x=a+(b-a)*sv(),f=fs[g.tc?1:0],y=f({x}),h=1e-4,m=(f({x:x+h})-f({x:x-h}))/(2*h);
+if(isFinite(y)&&isFinite(m)){ctx.strokeStyle='#C2185B';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x0),Y(y+m*(x0-x)));ctx.lineTo(X(x1),Y(y+m*(x1-x)));ctx.stroke();dot(x,y);
+$('sread').textContent=g.lim!=null?'x = '+fmt(x)+'  →  f(x) = '+fmt(y):'At x = '+fmt(x)+': f = '+fmt(y)+', slope = '+fmt(m);}}
+$('legend').innerHTML=g.f.map((s,i)=>`<span><i style="background:${COL[i%3]}"></i>${esc((g.names&&g.names[i])||'y = '+s)}</span>`).join('')+(g.t?`<span><i style="background:#C2185B"></i>tangent line</span>`:'')+(mine?`<span><i style="background:#C2185B"></i>yours: ${esc(mine.s)}</span>`:'');
 };
-addEventListener('hashchange',()=>{draw();scrollTo(0,0)});draw();
+const sv=()=>$('s').value/1000;
+const fmt=v=>!isFinite(v)?'undefined':Math.abs(v)<1e-10?'0':+v.toPrecision(4)+'';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+new ResizeObserver(draw).observe(cv);
+$('s').oninput=draw;
+$('plotmine').onclick=()=>{const s=$('mine').value.trim();if(!s||!M){mine=null;draw();return}try{mine={s,f:comp(s)};draw()}catch(e){mine=null;$('legend').insertAdjacentHTML('beforeend','<span>That function could not be read.</span>')}};
+
+// ---- answer check
+const near=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+const check=()=>{const l=L[n-1],c=l[6],raw=$('ans').value.trim(),msg=$('msg');msg.className='msg';
+if(!raw){msg.textContent='Type an answer first.';return}
+if(!M){msg.textContent='The checker needs the math library, which did not load.';return}
+let s=norm(raw).replace(/^[a-z]\s*('|′)?\s*(\(x\))?\s*=\s*/i,'').replace(/\+\s*c\s*$/i,'').replace(/^x\s*=\s*/i,'');
+let ok=false;
+try{if(c.n!=null){ok=near(comp(s)({}),c.n)}else{const u=comp(s),r=comp(c.e),xs=[0.37,0.81,1.23,1.77,2.29,2.71];const d=xs.map(x=>{const sc={x,y:c.xy?comp(c.xy)({x}):1.3+x/3};return u(sc)-r(sc)});ok=d.every(v=>isFinite(v))&&(c.c?d.every(v=>near(v,d[0])):d.every(v=>near(v,0)))}}catch(e){msg.classList.add('bad');msg.textContent='I could not read that. Try something like 2x^3 + 1 or sqrt(x).';return}
+msg.classList.add(ok?'ok':'bad');msg.textContent=ok?'Correct! Nice work.':'Not quite. Check your steps, or use the calculator and graph.';
+if(ok&&!done.includes(n)){done.push(n);save();paint()}};
+$('check').onclick=check;$('ans').onkeydown=e=>{if(e.key==='Enter')check()};
+$('show').onclick=()=>{const a=$('answer');a.hidden=!a.hidden;$('show').textContent=a.hidden?'Show answer':'Hide answer'};
+
+// ---- calculator
+const KEYS=['x^','sqrt(','sin(','cos(','tan(','log(','e','pi','(',')','/','^2'];
+$('keys').innerHTML=KEYS.map(k=>`<button class="sec" data-k="${k}">${k.replace('sqrt(','√(').replace('log(','ln(').replace('pi','π').replace('x^','xʸ')}</button>`).join('');
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const i=$('calc');const p=i.selectionStart??i.value.length;const t=k==='x^'?'^':k;i.value=i.value.slice(0,p)+t+i.value.slice(i.selectionEnd??p);i.focus();i.selectionStart=i.selectionEnd=p+t.length};
+const calc=()=>{const o=$('calcout');o.className='msg';const s=$('calc').value.trim();if(!s){o.textContent='';return}if(!M){o.textContent='The calculator needs the math library, which did not load.';return}
+try{const v=M.evaluate(norm(s));o.textContent='= '+(typeof v==='number'?fmt(v):M.format(v,{precision:6}))}catch(e){o.classList.add('bad');o.textContent=/Undefined symbol x/.test(e.message)?'That has an x in it: use Plot above to graph it.':'I could not read that.'}};
+$('eq').onclick=calc;$('calc').onkeydown=e=>{if(e.key==='Enter')calc()};
+
+// ---- lesson
+const paint=()=>{$('cnt').textContent=done.length+' of '+N+' done';
+$('path').innerHTML=L.map((x,i)=>`<a href="#l${i+1}" class="${done.includes(i+1)?'done':''} ${i+1===n?'cur':''}" aria-label="Lesson ${i+1}: ${esc(x[1])}${done.includes(i+1)?', done':''}">${i+1}</a>`).join('');
+$('mark').textContent=done.includes(n)?'Done ✓':'Mark done'};
+const show=()=>{n=cur();const l=L[n-1],g=l[7];mine=null;$('mine').value='';
+$('unit').textContent='Lesson '+n+' · '+l[0];$('title').textContent=l[1];$('idea').textContent=l[2];$('example').textContent=l[3];$('exercise').textContent=l[4];
+$('answer').textContent=l[5];$('answer').hidden=true;$('show').textContent='Show answer';$('ans').value='';$('msg').textContent='';$('calc').value='';$('calcout').textContent='';
+$('ans').placeholder=l[6].n!=null?'A number, e.g. 3 or 32/3':l[6].c?'An expression (the + C is optional)':'An expression in x, e.g. 3x^2 + 1';
+$('hint').textContent=l[6].xy?'Use x and y, e.g. -x/y.':'';
+$('slide').hidden=!(g.t||(g.a&&g.a[0]===g.a[1]));$('slabel').textContent=g.lim!=null?'Slide x toward '+g.lim:g.t?'Move the point':'Move the right edge';$('sread').textContent='';$('s').value=g.t0!=null&&g.tx==null?Math.round((g.t0-(g.x[0]+(g.x[1]-g.x[0])*.08))/((g.x[1]-g.x[0])*.84)*1000):500;
+$('prev').href='#l'+Math.max(1,n-1);$('prev').style.visibility=n>1?'visible':'hidden';$('next').href='#l'+Math.min(N,n+1);$('next').style.visibility=n<N?'visible':'hidden';
+paint();draw()};
+$('mark').onclick=()=>{done=done.includes(n)?done.filter(x=>x!==n):[...done,n];save();paint()};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();
 }
 </script></body></html>
